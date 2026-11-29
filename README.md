@@ -16,6 +16,9 @@ Target client: World of Warcraft **Forever**, release client (`_forever_`, `## I
 | Command | Effect |
 | --- | --- |
 | `/fso`, `/fivesecond` | Open the settings panel |
+| `/fso debug` | Toggle debug chat |
+| `/fso reset` | Restore settings to defaults |
+| `/fso help` | List these commands |
 
 ## Files
 

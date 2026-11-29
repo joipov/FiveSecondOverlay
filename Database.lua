@@ -10,6 +10,7 @@ local MINIMAP_POS = 220
 local defaults = {
 	enabled = true,
 	showMinimapButton = true,
+	debug = false,
 	a = 0.35,
 	inset = 1,
 	r = 1,

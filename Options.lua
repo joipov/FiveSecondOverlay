@@ -75,6 +75,8 @@ function ns.InitOptions()
 	local category = Settings.RegisterVerticalLayoutCategory("Five Second Overlay")
 	ns.settingsCategory = category
 
+	local optionSettings = {}
+
 	local enableSetting = Settings.RegisterAddOnSetting(
 		category,
 		"FSO_ENABLED",
@@ -87,6 +89,7 @@ function ns.InitOptions()
 	enableSetting:SetValueChangedCallback(function()
 		ns.SetEnabled()
 	end)
+	optionSettings.enabled = enableSetting
 	Settings.CreateCheckbox(
 		category,
 		enableSetting,
@@ -116,6 +119,7 @@ function ns.InitOptions()
 		"Highlight opacity",
 		ns.defaults.a
 	)
+	optionSettings.a = alphaSetting
 	alphaSetting:SetValueChangedCallback(function()
 		ns.db.a = Clamp01(ns.db.a, ns.defaults.a)
 		ns.Refresh()
@@ -135,6 +139,7 @@ function ns.InitOptions()
 		"Edge gap",
 		ns.defaults.inset
 	)
+	optionSettings.inset = insetSetting
 	insetSetting:SetValueChangedCallback(function()
 		ns.db.inset = math.floor(ns.db.inset + 0.5)
 		ns.Refresh()
@@ -163,15 +168,44 @@ function ns.InitOptions()
 	minimapSetting:SetValueChangedCallback(function()
 		ns.UpdateMinimapButton()
 	end)
+	optionSettings.showMinimapButton = minimapSetting
 	Settings.CreateCheckbox(
 		category,
 		minimapSetting,
 		"Button on the minimap. Opens settings. Stays available when the addon is off."
 	)
 
+	local layout = SettingsPanel:GetLayout(category)
+	layout:AddInitializer(CreateSettingsButtonInitializer(
+		"Reset settings",
+		"Reset",
+		function()
+			ns.ResetAllSettings()
+		end,
+		"Restore Five Second Overlay settings to their defaults.",
+		true
+	))
+
 	ns.AddProfileShareButtons(category)
 
 	Settings.RegisterAddOnCategory(category)
+
+	function ns.ResetAllSettings()
+		local db = ns.db
+		local defaults = ns.defaults
+		if not db or not defaults then
+			return
+		end
+		for key, setting in pairs(optionSettings) do
+			local value = defaults[key]
+			if value ~= nil and setting:GetValue() ~= value then
+				setting:SetValue(value)
+			end
+		end
+		SetColor(defaults.r, defaults.g, defaults.b)
+		db.debug = false
+		ns.Print("Settings reset.")
+	end
 end
 
 -- Addon compartment, named by the TOC.
@@ -192,4 +226,25 @@ end
 
 _G.SLASH_FSO1 = "/fso"
 _G.SLASH_FSO2 = "/fivesecond"
-_G.SlashCmdList.FSO = ns.OpenSettings
+_G.SlashCmdList.FSO = function(msg)
+	msg = (msg and msg:match("^%s*(.-)%s*$") or ""):lower()
+	if msg == "debug" then
+		if ns.db then
+			ns.db.debug = not ns.db.debug
+			ns.Print("debug " .. (ns.db.debug and "on" or "off"))
+		end
+		return
+	end
+	if msg == "help" then
+		ns.Print("/fso opens settings. /fso debug toggles debug chat. /fso reset restores defaults.")
+		return
+	end
+	if msg == "reset" then
+		ns.InitOptions()
+		if ns.ResetAllSettings then
+			ns.ResetAllSettings()
+		end
+		return
+	end
+	ns.OpenSettings()
+end

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.9
+
+Debug chat has a slash toggle, and settings can be reset.
+
+### Added
+
+- `/fso debug` toggles debug chat. `/fso help` lists commands.
+- **Reset settings** in the panel and `/fso reset`.
+
 ## 1.6.8
 
 Settings can be copied as a string and pasted on another character or computer.
