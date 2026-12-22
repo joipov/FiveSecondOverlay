@@ -16,7 +16,7 @@ Target client: World of Warcraft **Forever**, release client (`_forever_`, `## I
 | Command | Effect |
 | --- | --- |
 | `/fso`, `/fivesecond` | Open the settings panel |
-| `/fso debug` | Toggle debug chat |
+| `/fso debug` | Toggle debug chat: each cast, and whether it spends mana |
 | `/fso reset` | Restore settings to defaults |
 | `/fso help` | List these commands |
 
@@ -29,6 +29,7 @@ Loaded in TOC order; modules communicate only through the shared `ns` table.
 | `Database.lua` | SavedVariables defaults, migrations, validation |
 | `Core.lua` | Host bar, mana-spend check, highlight |
 | `MinimapButton.lua` | LibDBIcon launcher or built-in button, addon compartment |
+| `Profile.lua` | Settings export and import as a string |
 | `Options.lua` | Settings panel, slash commands |
 
 ## Development

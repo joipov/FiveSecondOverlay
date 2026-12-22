@@ -377,7 +377,12 @@ local function OnPlayerCast(unit, spellID)
 	if C_Spell.IsAutoRepeatSpell(spellID) then
 		return
 	end
-	if SpellCostsMana(spellID) == true then
+	local spends = SpellCostsMana(spellID)
+	if ns.db.debug then
+		local shown = SecretBlocked(spellID) and "hidden" or spellID
+		ns.Debug("cast", shown, spends == nil and "cost unreadable" or spends and "spends mana" or "no mana cost")
+	end
+	if spends == true then
 		StartOrReset()
 	end
 end

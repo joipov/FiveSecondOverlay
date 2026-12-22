@@ -23,6 +23,7 @@ globals = {
 	"FiveSecondOverlay_OnAddonCompartmentLeave",
 	"SLASH_FSO1",
 	"SLASH_FSO2",
+	"StaticPopupDialogs",
 	SlashCmdList = { fields = { "FSO" } },
 }
 
@@ -52,4 +53,11 @@ read_globals = {
 	"MinimalSliderWithSteppersMixin",
 
 	"print",
+
+	"UIParent",
+	"OKAY",
+	"CANCEL",
+	"ChatFontNormal",
+	"ReloadUI",
+	"StaticPopup_Show",
 }

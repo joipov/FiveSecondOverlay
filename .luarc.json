@@ -47,7 +47,14 @@
     "ColorPickerFrame",
     "CreateSettingsButtonInitializer",
     "MinimalSliderWithSteppersMixin",
-    "print"
+    "print",
+    "UIParent",
+    "OKAY",
+    "CANCEL",
+    "ChatFontNormal",
+    "ReloadUI",
+    "StaticPopup_Show",
+    "StaticPopupDialogs"
   ],
   "diagnostics.severity": {
     "undefined-global": "Error",

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.10
+
+`/fso debug` now prints what the addon sees.
+
+### Fixed
+
+- `/fso debug` turned a flag on but nothing was ever printed. It now names each cast and says whether it spends mana.
+
+### Changed
+
+- Checked the host fields this addon reads against EllesmereUI 10.2.3. No field change.
+
 ## 1.6.9
 
 Debug chat has a slash toggle, and settings can be reset.
