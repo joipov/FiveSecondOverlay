@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.11
+
+Maintenance release. Nothing changes in play.
+
+### Changed
+
+- The release build uses the current GitHub checkout action.
+
 ## 1.6.10
 
 `/fso debug` now prints what the addon sees.
