@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.6.12
+
+Profile strings are read as data, and the addon does less in the background.
+
+### Fixed
+
+- Importing a profile string only reads data now. Before, a pasted string ran as Lua code.
+
+### Changed
+
+- The bar stops its per-frame work as soon as the five seconds are over, and ignores casts while the addon is off.
+
+### Removed
+
+- Internal retry timers that were no longer needed.
+
 ## 1.6.11
 
 Maintenance release. Nothing changes in play.

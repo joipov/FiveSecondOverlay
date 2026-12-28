@@ -15,7 +15,6 @@ local FSR_DURATION = 5
 local HOST_RECHECK_INTERVAL = 0.5
 
 local GetTime = GetTime
-local C_Timer = C_Timer
 local C_Spell = C_Spell
 
 local frame = CreateFrame("Frame")
@@ -24,10 +23,7 @@ local hostBar
 local hostOuter
 local lastSpend = 0
 local active = false
-local attachTicker
 local hostRecheckAt = 0
-local hostAttached = false
-local watchingForeignAddons = true
 local playerUsesMana = true
 local placedBar
 local placedInset
@@ -268,21 +264,6 @@ local function EnsureOverlay(bar, outer)
 	overlay:Hide()
 end
 
-local function MarkAttached()
-	hostAttached = true
-	watchingForeignAddons = false
-end
-
-local function TryAttach()
-	local bar, outer = ResolveHostBar()
-	if not bar then
-		return false
-	end
-	EnsureOverlay(bar, outer)
-	MarkAttached()
-	return true
-end
-
 local function EnsureHost(now)
 	if hostBar and FrameUsable(hostBar) then
 		if now < hostRecheckAt then
@@ -300,33 +281,20 @@ local function EnsureHost(now)
 		return false
 	end
 	EnsureOverlay(bar, outer)
-	MarkAttached()
 	hostRecheckAt = now + HOST_RECHECK_INTERVAL
 	return true
 end
 
 local function OnUpdate()
-	if not ns.db.enabled then
-		Stop()
-		return
-	end
 	local now = GetTime()
-	if not EnsureHost(now) then
-		return
-	end
-	if not active then
-		return
-	end
-	if not playerUsesMana then
-		Stop()
-		return
-	end
 	local remaining = FSR_DURATION - (now - lastSpend)
-	if remaining <= 0 then
+	if remaining <= 0 or not ns.db.enabled or not playerUsesMana then
 		Stop()
 		return
 	end
-	Layout(remaining)
+	if EnsureHost(now) then
+		Layout(remaining)
+	end
 end
 
 local function StartOrReset()
@@ -338,40 +306,14 @@ local function StartOrReset()
 		return
 	end
 	EnsureOverlay(bar, outer)
-	MarkAttached()
 	lastSpend = GetTime()
 	active = true
 	Layout(FSR_DURATION)
 	frame:SetScript("OnUpdate", OnUpdate)
 end
 
-local function ScheduleAttachRetries()
-	if hostAttached and hostBar and FrameUsable(hostBar) then
-		return
-	end
-	if attachTicker then
-		attachTicker:Cancel()
-		attachTicker = nil
-	end
-	-- The host bar may load after us; retry for a few seconds.
-	local attempts = 0
-	attachTicker = C_Timer.NewTicker(0.5, function()
-		attempts = attempts + 1
-		if TryAttach() or attempts >= 30 then
-			attachTicker:Cancel()
-			attachTicker = nil
-		end
-	end)
-end
-
-local function ShouldReattach(name)
-	return name == "EllesmereUIResourceBars"
-		or name == "EllesmereUIUnitFrames"
-		or name == "EllesmereUI"
-end
-
 local function OnPlayerCast(unit, spellID)
-	if unit ~= "player" then
+	if unit ~= "player" or not ns.db.enabled then
 		return
 	end
 	if C_Spell.IsAutoRepeatSpell(spellID) then
@@ -392,8 +334,6 @@ local function OnEnterWorld(isLogin)
 	if isLogin then
 		ns.Welcome()
 	end
-	TryAttach()
-	ScheduleAttachRetries()
 	ns.CreateMinimapButton()
 	if not ns.db.enabled then
 		Stop()
@@ -403,16 +343,13 @@ end
 local handlers = {}
 
 function handlers.ADDON_LOADED(name)
-	if name == ADDON_NAME then
-		_G.FiveSecondOverlayDB = ns.LoadDB(_G.FiveSecondOverlayDB)
-		ns.db = _G.FiveSecondOverlayDB
-		ns.InitOptions()
+	if name ~= ADDON_NAME then
 		return
 	end
-	if watchingForeignAddons and ShouldReattach(name) then
-		TryAttach()
-		ScheduleAttachRetries()
-	end
+	frame:UnregisterEvent("ADDON_LOADED")
+	_G.FiveSecondOverlayDB = ns.LoadDB(_G.FiveSecondOverlayDB)
+	ns.db = _G.FiveSecondOverlayDB
+	ns.InitOptions()
 end
 
 function handlers.PLAYER_LOGIN()
